@@ -29,13 +29,14 @@ if [ "$RK_ROOTFS_STRIP_MODULES" ]; then
 
 	source "$RK_SCRIPTS_DIR/kernel-helper"
 
-	# The rootfs can have live /proc, /sys and /dev mounts during chroot
-	# processing. Never descend into them or follow module build/source links.
-	find "$TARGET_DIR" -xdev \
-		\( -path "$TARGET_DIR/proc" -o -path "$TARGET_DIR/sys" \
-		-o -path "$TARGET_DIR/dev" -o -path "$TARGET_DIR/run" \) -prune \
-		-o -type f -name "*.ko" \
-		-exec "${RK_KERNEL_TOOLCHAIN}strip" --strip-unneeded -v {} +
+	# Only scan the module directories: other .ko files in the rootfs are not
+	# kernel modules (e.g. vim's tutor1.ko is plain text). The trailing slash
+	# supports /lib or /lib/modules being a symlink on merged-/usr trees.
+	for MODULE_DIR in "$TARGET_DIR/lib/modules" "$TARGET_DIR/usr/lib/modules"; do
+		[ -d "$MODULE_DIR" ] || continue
+		find "$MODULE_DIR/" -xdev -type f -name "*.ko" \
+			-exec "${RK_KERNEL_TOOLCHAIN}strip" --strip-unneeded -v {} +
+	done
 fi
 
 # The vendor Wi-Fi loader uses insmod from /lib/modules, while standard
