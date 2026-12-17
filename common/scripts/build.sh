@@ -449,10 +449,10 @@ setup_environments()
 
 	export RK_OUTDIR="$RK_SDK_DIR/output"
 	export RK_EXTRA_PART_OUTDIR="$RK_OUTDIR/extra-parts"
-	export RK_SESSION_DIR="$RK_OUTDIR/sessions"
+	export RK_SESSION_DIR="${RK_SESSION_DIR:-$RK_OUTDIR/sessions}"
 	export RK_SESSION="${RK_SESSION:-$(date +%F_%H-%M-%S)}"
-	export RK_LOG_DIR="$RK_SESSION_DIR/$RK_SESSION"
-	export RK_LOG_BASE_DIR="$RK_OUTDIR/log"
+	export RK_LOG_DIR="${RK_LOG_DIR:-$RK_SESSION_DIR/$RK_SESSION}"
+	export RK_LOG_BASE_DIR="${RK_LOG_BASE_DIR:-$RK_OUTDIR/log}"
 	export RK_ROCKDEV_DIR="$RK_SDK_DIR/rockdev"
 	export RK_FIRMWARE_DIR="$RK_OUTDIR/firmware"
 	export RK_CONFIG="$RK_OUTDIR/.config"
